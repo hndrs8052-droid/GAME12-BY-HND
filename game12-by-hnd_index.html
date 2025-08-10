@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Ular Tangga — Emoji Pawn, Putaran ke-3 = 12</title>
+<style>
+  :root{
+    --cell:52px;
+    --gap:0;
+    --board-border:#2f3b4a;
+  }
+  body{font-family:Inter,Arial,Helvetica,sans-serif;background:#f3f6fa;margin:0;padding:20px;text-align:center;color:#111}
+  h1{margin:6px 0 12px}
+  #topBar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+  #startArea{font-weight:700}
+  #boardWrap{display:flex;justify-content:center}
+  #board{
+    display:grid;
+    grid-template-columns: repeat(10, var(--cell));
+    grid-auto-rows: var(--cell);
+    gap: var(--gap);
+    padding:8px;
+    background:#fff;
+    border:6px solid var(--board-border);
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.12);
+    width:max-content;
+  }
+  .cell{
+    width:var(--cell); height:var(--cell);
+    box-sizing:border-box;
+    border:1px solid #d6dce6;
+    display:flex; align-items:flex-start; justify-content:flex-start;
+    padding:4px; font-weight:700; font-size:12px; position:relative;
+    background:#fbfdff;
+  }
+  .cell .num{position:absolute; left:6px; top:4px; font-size:11px; color:#333; z-index:1}
+  .icon{position:absolute; right:6px; bottom:6px; font-size:14px; z-index:1; pointer-events:none}
+  .challenge{background:#fff79a}
+  .bonusCell{background:#d9f7dc}
+  .trapCell{background:#ffd7d7}
+  /* emoji pawn */
+  .pawn{
+    position:absolute; z-index:3; font-size:20px; pointer-events:none;
+  }
+  .pawn.p1{bottom:4px; left:6px}
+  .pawn.p2{top:4px; right:6px}
+  /* controls */
+  #controls{margin-top:14px; display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap}
+  button{padding:10px 14px;border-radius:8px;border:1px solid #c7d0da;background:#fff;cursor:pointer;font-weight:700}
+  #diceDisplay{font-size:20px;font-weight:800}
+  #status{margin-top:10px;font-weight:700}
+  /* modal */
+  #modalBackdrop{position:fixed; inset:0; background:rgba(0,0,0,0.35); display:none; align-items:center; justify-content:center; z-index:999}
+  #modal{background:#fff;padding:18px;border-radius:10px;max-width:320px;box-shadow:0 8px 30px rgba(0,0,0,0.2)}
+  #modal p{margin:0 0 8px}
+  #modal button{margin-top:8px}
+  @media (max-width:520px){:root{--cell:42px} .pawn{font-size:16px}}
+</style>
+</head>
+<body>
+
+<h1>🎲 game by hend — 2 Pemain (Emoji Pawn)</h1>
+      <strong>Peraturan:</strong><br>
+  jika tantangan sudah dilakukan karna ada tantangan yang sama makan tantangan boleh diberikan oleh lawan
+
+<div id="topBar">
+  <div id="startArea">START 🚩 <span id="startPlayers"></span></div>
+  <div id="playerLegend">Player1 <span id="p1emoji"></span> — Player2 <span id="p2emoji"></span></div>
+</div>
+
+<div id="boardWrap"><div id="board" role="grid" aria-label="Papan ular tangga"></div></div>
+
+<div id="controls">
+  <button id="rollBtn">🎲 Lempar Dadu</button>
+  <button id="resetBtn">🔄 Reset</button>
+  <div id="diceDisplay">Dadu: -</div>
+</div>
+
+<div id="status">Giliran: Player 1</div>
+
+<!-- Modal untuk challenge (kustom, lebih rapi dari alert) -->
+<div id="modalBackdrop"><div id="modal" role="dialog" aria-modal="true">
+  <p id="modalText"></p>
+  <button id="modalOk">OK</button>
+</div></div>
+  <!-- Tombol buka/tutup peraturan -->
+<div style="margin-top: 20px; text-align:center;">
+  <button onclick="togglePeraturan()">daftar tantangan</button>
+  
+  <div id="peraturan" style="
+    display:block;
+    background:#fff;
+    border:2px solid #ccc;
+    padding:10px;
+    width:300px;
+    margin:10px auto;
+    border-radius:10px;
+    text-align:left;
+  ">
+    <strong> isi tantangan:</strong>
+    <p>1:cium pipi pasangan.</p>
+    <p>2:cium dahi pasangan.</p>
+    <p>3:cium bibir pasangan".</p>
+    <p>5: ciuman bibir dengan pasangan selama 5 menit</p>
+    <p>7: pegang bagian apa saja dari tubuh pasangan</p>
+    <p>9: berpelukan dengan pasangan</p>
+    <p>10: pijat tubuh pasangan selama 2 menit</p>
+    <p>11: minta pasangan untuk melepaskan semua pakaianmu (telanjang)</p>
+    <p>12: lepaskan semua pakaian (telanjang)</p>
+    <p>15: mainkan kemaluan pasangan dengan mulut atau lidah selama 1 menit</p>
+    <p>18: mainkan payudara pasangan selama 1 menit</p>
+    <p>19: pijat bagian tubuh pasangan</p>
+    <p>23: suruh pasangan mainkan apa saja dibagian tubuhmu</p>
+    <p>24: berdiri dan berpelukan selama 30 detii</p>
+    <p>26: cium bagian mana saja milik pasangan</p>
+    <p>29: buatkan/ambilkan minuman</p>
+    <p>32: posisi 69 selama 1 menit dengan pasangan,jika masih menggunakan pakaian maka lepaskan semua</p>
+    <p>34: bermain dengan gaya on top selama 1 menit</p>
+    <p>37: istirahat selama 3 menit</p>
+    <p>42: bermain dengan gaya doggy selama 1 menit</p>
+    <p>45: bermain dengan gaya cowgirl selama 1 menit</p>
+    <p>53: bermain dengan gaya misionaris selama 1 menit</p>
+    <p>58: tantangan diberikan oleh lawan</p>
+    <p>66: berciuman selama 1 menit dengan posisi menduduki pasanganya (wanita yg diatas)</p>
+    <p>71: bermain dengan gaya berdiri bersandar di dinding</p>
+    <p>77: bermain dengan gaya spooning selama 1 menit</p>
+    <p>85: duduk dikursi dengan paha dibuka klawan boleh memainkanya)</p>
+    <p>89: bermain dengan gaya women on top (wot) selama 3 menit</p>
+    <p>94: bermain dengan 2 gaya berbeda selama 6 menit</p>
+    <p>94: bermain dengan 3 gaya berbeda selama 15 menit</p>
+    <p>100: kamu menang lakukan sesukamu kepada lawan</p>
+    
+  </div>
+</div>
+  <!-- Peraturan -->
+<div id="peraturan-container" style="margin-top: 20px; text-align: left; max-width: 600px; margin-left: auto; margin-right: auto;">
+  <button onclick="togglePeraturan()" style="padding: 5px 10px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer;">
+  </button>
+  <div id="peraturan" style="display:none; margin-top: 10px; background-color: #fff8dc; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+    <h3>Peraturan Permainan</h3>
+    <ul>
+       </li>
+    </ul>
+  </div>
+</div>
+
+<script>
+function togglePeraturan() {
+  let isi = document.getElementById("peraturan");
+  if (isi.style.display === "none") {
+    isi.style.display = "block";
+  } else {
+    isi.style.display = "none";
+  }
+}
+</script>
+
+
+
+<script>
+/* =========================
+   CONFIG (edit di sini)
+   Semua event mudah diedit dalam objek CONFIG
+   ========================= */
+const CONFIG = {
+  // emoji pemain & pawn (akan tampil sama)
+  playerEmoji: ["👦","👩"],
+
+  // traps: array of {pos, target, msg}  (pos landing -> teleported to target)
+  traps: [
+    {pos:17, target:9, msg:"Terjebak! Mundur ke 9."},
+  {pos:20, target:11, msg:"Terjebak! Mundur ke 11."},
+  {pos:27, target:16, msg:"Terjebak! Mundur ke 16."},
+  {pos:39, target:33, msg:"Terjebak! Mundur ke 33."},
+  {pos:46, target:38, msg:"Terjebak! Mundur ke 38."},
+  {pos:56,target:43, msg:"Terjebak! Mundur ke 43."},
+  {pos:70, target:49, msg:"Terjebak! Mundur ke 49."},
+  {pos:79, target:72, msg:"Terjebak! Mundur ke 72."},
+  {pos:74, target:62, msg:"Terjebak! Mundur ke 62."},
+  {pos:83, target:72, msg:"Terjebak! Mundur ke 72."},
+  {pos:48, target:32, msg:"Terjebak! Mundur ke 32."},
+  {pos:43,target:34, msg:"Terjebak! Mundur ke 34."},
+  {pos:27, target:16, msg:"Terjebak! Mundur ke 16."},
+  {pos:39, target:33, msg:"Terjebak! Mundur ke 33."},
+    {pos:98, target:62, msg:"Jebakan! Mundur ke 62."}
+  ],
+
+  // bonuses: array of {pos, target, msg}
+  bonuses: [
+    {pos:14, target:18, msg:"Bonus! Lompat ke 18."},
+    {pos:16, target:29, msg:"Bonus! Lompat ke 29."},
+    {pos:59, target:71, msg:"Bonus! Lompat ke 71."},
+  {pos:63, target:77, msg:"Bonus! Lompat ke 77."},
+    {pos:68, target:74, msg:"Bonus! Lompat ke 74."},
+    {pos:59, target:71, msg:"Bonus! Lompat ke 71."},
+    {pos:22, target:34, msg:"Bonus besar! Lompat ke 34."}
+  ],
+
+  // challenges: array of {pos, msg}
+  challenges: [
+    {pos:1, msg:"Tantangan: cium pipi pasangan"},
+    {pos:2, msg:"Tantangan: cium dahi pasangan"},
+    {pos:3, msg:"Tantangan: cium bibir pasangan"},
+    {pos:5, msg:"Tantangan: cium bibir selama 2 menit dengan pasangan"},
+    {pos:7, msg:"Tantangan: pegang bagian apasaja dari pasangan"},
+    {pos:9, msg:"Tantangan: berpelukan dengan pasangan"},
+    {pos:10,msg:"Tantangan: pijat tubuh pasangan selama 2 menit"},
+    {pos:12, msg:"Tantangan: lepaskan semua pakaian (telanjang)"},
+    {pos:11, msg:"Tantangan: minta pasangan untuk melepaskan semua pakaianmu"},
+    {pos:18, msg:"Tantangan: mainkan payudara pasangan selama 1 menit"},
+    {pos:15, msg:"Tantangan: mainkan kemaluan pasangan dengan mulut/ lidah selama 1 menit"},
+    {pos:24, msg:"Tantangan: berdiri dan berpelukan selama 30 detik"},
+    {pos:19, msg:"Tantangan: pijat bagian tubuh pasangan"},
+    {pos:26, msg:"Tantangan: cium bagian manasaja milik pasangan"},
+    {pos:29, msg:"Tantangan: butkan/ambilkan minuman"},
+    {pos:23, msg:"Tantangan: suruh pasangan mainkan apa saja dibagian tubuhmu"},
+    {pos:32,msg:"Tantangan: posisi 69 selama 1 menit dengan pasangan,jika masih menggunakan pakaian maka lepaskan semua"},
+    {pos:34, msg:"Tantangan: bermain dengan gaya on top selama 1 menit"},
+    {pos:37, msg:"Tantangan: istirahat selama 3 menit "},
+    {pos:42,msg:"Tantangan: bermain dengan gaya dogg selama 1 menit"},
+    {pos:45, msg:"Tantangan: bermain dengan gaya cowgirl selama 1 menit"},
+    {pos:53, msg:"Tantangan: bermain dengan gaya misionaris selama 1 menit"},
+    {pos:58, msg:"Tantangan: tantangan diberikan oleh lawan"},
+    {pos:71, msg:"Tantangan: bermain dengan gaya bersandar di dinding"},
+    {pos:66, msg:"Tantangan: berciuman selama 1 menit dengan posisi menduduki pasangannya (wanita yg diatas)"},
+    {pos:77 , msg:"Tantangan: bermain dengan gaya spooning selama 1 menit"},
+    {pos:89, msg:"Tantangan: bermain dengan gaya women on top (WOT) selama 3 menit"},
+    {pos:85, msg:"Tantangan: duduk dikursi dengan paha dibuka (lawan boleh memainkannya)"},
+    {pos:94, msg:"Tantangan: bermain dengan 2 gaya berbeda selama 6 menit"},
+    {pos:97, msg:"Tantangan: bermain dengan 3 gaya berbeda selama 15 menit"},
+    {pos:100, msg:"Tantangan: kamu menang lakukan sesukamu!"}
+  ],
+
+  // animasi delay per langkah (ms)
+  stepDelay: 320
+};
+
+/* =========================
+   INTERNAL STATE
+   ========================= */
+const boardEl = document.getElementById('board');
+const rollBtn = document.getElementById('rollBtn');
+const resetBtn = document.getElementById('resetBtn');
+const diceDisplay = document.getElementById('diceDisplay');
+const statusEl = document.getElementById('status');
+const startPlayersSpan = document.getElementById('startPlayers');
+const p1emojiSpan = document.getElementById('p1emoji');
+const p2emojiSpan = document.getElementById('p2emoji');
+
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalText = document.getElementById('modalText');
+const modalOk = document.getElementById('modalOk');
+
+const BOARD_SIZE = 100;
+let cellsByNumber = {}; // number -> DOM element
+let players = [ {pos:0, turns:0, acc:0}, {pos:0, turns:0, acc:0} ]; // pos 0 = START (outside)
+let currentPlayer = 0;
+let animating = false;
+
+/* =========================
+   BUILD BOARD (1 at bottom-left zig-zag)
+   We create rows from top to bottom with correct zig-zag
+   ========================= */
+function buildBoard(){
+  boardEl.innerHTML = '';
+  cellsByNumber = {};
+  // rows top (10..100) we compute rowNumbers for each visual row from top to bottom
+  for(let r=9; r>=0; r--){
+    // row r contains numbers r*10+1 .. r*10+10
+    const start = r*10 + 1;
+    let rowNums = Array.from({length:10}, (_,i) => start + i);
+    // zig-zag: for visual: if r is odd -> reverse
+    if (r % 2 === 1) rowNums.reverse();
+    rowNums.forEach(n => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.num = n;
+      // number label
+      const numSpan = document.createElement('span');
+      numSpan.className = 'num';
+      numSpan.textContent = n;
+      cell.appendChild(numSpan);
+      // icon for bonus/trap/challenge (keberadaan icon tidak akan dihapus saat render pemain)
+      if (CONFIG.traps.find(t => t.pos === n)){
+        const ic = document.createElement('span'); ic.className='icon'; ic.textContent='⬇️'; cell.appendChild(ic);
+        cell.classList.add('trapCell');
+      }
+      if (CONFIG.bonuses.find(b => b.pos === n)){
+        const ic = document.createElement('span'); ic.className='icon'; ic.textContent='⬆️'; cell.appendChild(ic);
+        cell.classList.add('bonusCell');
+      }
+      const chal = CONFIG.challenges.find(c=>c.pos===n);
+      if (chal){
+        cell.classList.add('challenge');
+        cell.title = chal.msg;
+      }
+      cellsByNumber[n] = cell;
+      boardEl.appendChild(cell);
+    });
+  }
+}
+
+/* =========================
+   RENDER PLAYERS (do not wipe icons)
+   - remove only elements with class 'pawn-emoji'
+   ========================= */
+function renderPlayers(){
+  document.querySelectorAll('.pawn-emoji').forEach(e => e.remove());
+  // reset start area list
+  startPlayersSpan.innerHTML = '';
+  players.forEach((pl, idx) => {
+    const emoji = CONFIG.playerEmoji[idx] || (idx===0?'P1':'P2');
+    // show emoji legend
+    if(idx===0) p1emojiSpan.textContent = emoji;
+    if(idx===1) p2emojiSpan.textContent = emoji;
+    if(pl.pos === 0){
+      const s = document.createElement('span');
+      s.className = 'pawn-emoji p' + (idx+1);
+      s.textContent = emoji;
+      startPlayersSpan.appendChild(s);
+    } else {
+      const cell = cellsByNumber[pl.pos];
+      if (cell){
+        const p = document.createElement('span');
+        p.className = 'pawn-emoji p' + (idx+1);
+        p.textContent = emoji;
+        p.style.position = 'absolute';
+        p.style.zIndex = 3;
+        // position variant for two players
+        if(idx===0){ p.style.bottom='4px'; p.style.left='6px'; }
+        else { p.style.top='4px'; p.style.right='6px'; }
+        cell.appendChild(p);
+      }
+    }
+  });
+}
+
+/* =========================
+   DICE LOGIC: 1 dadu
+   On player's 3rd turn, force the player's cumulative (acc of 3 turns) to be 12.
+   Implementation: compute needed = 12 - accBefore; if needed in 1..6 use it; else clamp to 1..6.
+   ========================= */
+function rollForCurrentPlayer(){
+  if(animating) return;
+  const pl = players[currentPlayer];
+  pl.turns = (pl.turns||0) + 1;
+  let roll = rand1to6();
+
+  if(pl.turns === 3){
+    // compute needed to make acc (sum of 3 rolls) == 12
+    const needed = 12 - pl.acc;
+    if(needed >= 1 && needed <= 6){
+      roll = needed;
+    } else if (needed < 1){
+      roll = 1; // fallback
+    } else {
+      roll = 6; // fallback
+    }
+  }
+  // apply
+  pl.acc += roll;
+  showDice(roll);
+  // animate movement
+  const target = Math.min(pl.pos + roll, BOARD_SIZE);
+  rollBtnDisable(true);
+  animateMove(currentPlayer, pl.pos, target)
+    .then(()=> {
+      // after arriving, set final position and check specials
+      pl.pos = target;
+      // check traps/bonuses/challenges
+      // trap
+      const trap = CONFIG.traps.find(t=>t.pos===pl.pos);
+      if(trap){
+        showModal(trap.msg || `Terjebak! Mundur ke ${trap.target}`, ()=> {
+          pl.pos = trap.target;
+          renderPlayers();
+        });
+        return finalizeTurnAfterSpecial(); // will be handled inside modal callback then continue
+      }
+      // bonus
+      const bon = CONFIG.bonuses.find(b=>b.pos===pl.pos);
+      if(bon){
+        showModal(bon.msg || `Dapat bonus! Lompat ke ${bon.target}`, ()=> {
+          pl.pos = bon.target;
+          renderPlayers();
+        });
+        return finalizeTurnAfterSpecial();
+      }
+      // challenge
+      const chal = CONFIG.challenges.find(c=>c.pos===pl.pos);
+      if(chal){
+        showModal(chal.msg || 'Tantangan!', ()=> {
+          // player stays on cell
+          finalizeTurnAfterSpecial();
+        });
+        return;
+      }
+      // no special
+      finalizeTurnAfterSpecial();
+    })
+    .catch(err=>{ console.error(err); rollBtnDisable(false); });
+}
+
+/* helper to finish turn (switch player, check win) */
+function finalizeTurnAfterSpecial(){
+  // check win
+  if(players[currentPlayer].pos >= BOARD_SIZE){
+    showModal(`🏆 Pemain ${currentPlayer+1} MENANG!`, ()=> resetGame());
+    return;
+  }
+  // switch player
+  currentPlayer = (currentPlayer + 1) % 2;
+  updateUIAfterTurn();
+  rollBtnDisable(false);
+}
+
+/* show dice value in UI */
+function showDice(v){
+  diceDisplay.textContent = 'Dadu: ' + v;
+}
+
+/* random 1..6 */
+function rand1to6(){ return Math.floor(Math.random()*6)+1; }
+
+/* animate move step-by-step from `from` to `to` */
+function animateMove(playerIndex, from, to){
+  return new Promise(resolve=>{
+    if(from === to){ renderPlayers(); resolve(); return; }
+    animating = true;
+    let pos = from;
+    const step = () => {
+      if(pos < to){
+        pos++;
+        players[playerIndex].pos = pos;
+        renderPlayers();
+        setTimeout(step, CONFIG.stepDelay);
+      } else {
+        animating = false;
+        resolve();
+      }
+    };
+    step();
+  });
+}
+
+/* UI helpers */
+function updateUIAfterTurn(){
+  statusEl.textContent = `Giliran: Player ${currentPlayer+1}`;
+  rollBtn.textContent = `🎲 Lempar Dadu (Player ${currentPlayer+1})`;
+}
+
+/* disable/enable roll button */
+function rollBtnDisable(flag){
+  rollBtn.disabled = !!flag;
+}
+
+/* modal functions */
+function showModal(text, onOk){
+  modalText.textContent = text;
+  modalBackdrop.style.display = 'flex';
+  // attach once
+  function okHandler(){
+    modalBackdrop.style.display = 'none';
+    modalOk.removeEventListener('click', okHandler);
+    if(typeof onOk === 'function') onOk();
+  }
+  modalOk.addEventListener('click', okHandler);
+}
+
+/* reset game */
+function resetGame(){
+  players = [ {pos:0, turns:0, acc:0}, {pos:0, turns:0, acc:0} ];
+  currentPlayer = 0;
+  animating = false;
+  diceDisplay.textContent = 'Dadu: -';
+  buildBoard();
+  renderPlayers();
+  updateUIAfterTurn();
+}
+
+/* event listeners */
+rollBtn.addEventListener('click', rollForCurrentPlayer);
+resetBtn.addEventListener('click', resetGame);
+
+/* init */
+buildBoard();
+renderPlayers();
+updateUIAfterTurn();
+
+/* =========================
+   END
+   ========================= */
+</script>
+</body>
+</html>
